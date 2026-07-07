@@ -16,7 +16,8 @@ namespace siremob.view
     public partial class mastermobil : Form
     {
         private mastermobil_serve _service;
-        private string _fotoPath = "";
+        private string _fotoPath = "";          // path asli foto yang dipilih user lewat Browse
+        private string _fotoPathLama = "";      // path foto lama saat mode edit
 
         public mastermobil()
         {
@@ -27,21 +28,39 @@ namespace siremob.view
         private void mastermobil_Load(object sender, EventArgs e)
         {
             TampilkanData();
-            if (Session.Role == "Karyawan")
+            SetIdMobilOtomatis();
+            AturAksesBerdasarkanRole();
+        }
+
+        // Karyawan hanya boleh melihat (Read) daftar mobil.
+        // Admin & Owner memiliki hak penuh (Create/Update/Delete).
+        private void AturAksesBerdasarkanRole()
+        {
+            bool bolehKelola = Session.Role == "Admin" || Session.Role == "Owner";
+
+            btn_Tambah.Enabled = bolehKelola;
+            btn_Ubah.Enabled = bolehKelola;
+            btn_Hapus.Enabled = bolehKelola;
+            btn_Browse.Enabled = bolehKelola;
+
+            // Kunci semua field input supaya Karyawan tidak bisa mengubah data mobil,
+            // pencarian (tbx_Cari/btn_Cari) tetap aktif untuk semua role.
+            tbx_PlatNomor.ReadOnly = !bolehKelola;
+            tbx_Merk.ReadOnly = !bolehKelola;
+            tbx_Tipe.ReadOnly = !bolehKelola;
+            tbx_Warna.ReadOnly = !bolehKelola;
+            tbx_Harga.ReadOnly = !bolehKelola;
+            nud_Tahun.Enabled = bolehKelola;
+            comboBox_Status.Enabled = bolehKelola;
+
+            if (!bolehKelola)
             {
-                button_Tambah.Enabled = false;
-                button_Ubah.Enabled = false;
-                button_Hapus.Enabled = false;
-                button_Browse.Enabled = false;
-                
-                tbx_IdMobil.ReadOnly = true;
-                tbx_PlatNomor.ReadOnly = true;
-                tbx_Merk.ReadOnly = true;
-                tbx_Tipe.ReadOnly = true;
-                tbx_Warna.ReadOnly = true;
-                tbx_Harga.ReadOnly = true;
-                nud_Tahun.Enabled = false;
-                comboBox_Status.Enabled = false;
+                lblModeAkses.Text = "Mode: Lihat Saja (Read Only)";
+                lblModeAkses.Visible = true;
+            }
+            else
+            {
+                lblModeAkses.Visible = false;
             }
         }
 
@@ -57,28 +76,45 @@ namespace siremob.view
                 dgv_Mobil.Columns["colTipe"].DataPropertyName = "tipe";
                 dgv_Mobil.Columns["colTahun"].DataPropertyName = "tahun";
                 dgv_Mobil.Columns["colWarna"].DataPropertyName = "warna";
-                dgv_Mobil.Columns["colHarga"].DataPropertyName = "hargasewaperhari"; 
+                dgv_Mobil.Columns["colHarga"].DataPropertyName = "hargasewaperhari";
                 dgv_Mobil.Columns["colStatus"].DataPropertyName = "statusmobil";
+                if (dgv_Mobil.Columns["colFoto"] != null)
+                    dgv_Mobil.Columns["colFoto"].DataPropertyName = "foto";
 
                 DataTable dt = _service.TampilData();
                 dgv_Mobil.DataSource = dt;
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error: " + ex.Message, "Gagal Menampilkan Data", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                TampilkanKotakError("Gagal Menampilkan Data", ex.Message);
+            }
+        }
+
+        private void SetIdMobilOtomatis()
+        {
+            try
+            {
+                string kodeOtomatis = _service.AmbilKodeOtomatis();
+                tbx_IdMobil.Text = kodeOtomatis;
+                tbx_IdMobil.ReadOnly = true;
+            }
+            catch (Exception ex)
+            {
+                TampilkanKotakError("Gagal Generate ID Otomatis", ex.Message);
             }
         }
 
         private void button_Tambah_Click(object sender, EventArgs e)
         {
+            if (Session.Role == "Karyawan")
+            {
+                MessageBox.Show("Karyawan hanya memiliki akses lihat (Read Only) untuk data mobil!", "Akses Ditolak", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             try
             {
-                if (string.IsNullOrWhiteSpace(tbx_IdMobil.Text) ||
-                    string.IsNullOrWhiteSpace(tbx_PlatNomor.Text) ||
-                    string.IsNullOrWhiteSpace(tbx_Merk.Text) ||
-                    string.IsNullOrWhiteSpace(tbx_Tipe.Text) ||
-                    string.IsNullOrWhiteSpace(tbx_Warna.Text) ||
-                    string.IsNullOrWhiteSpace(tbx_Harga.Text))
+                if (ApakahFormKosong())
                 {
                     MessageBox.Show("Semua field harus diisi!", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
@@ -96,30 +132,34 @@ namespace siremob.view
                     return;
                 }
 
-                model.mastermobil mm = new model.mastermobil();
-                mm.id_mobil = tbx_IdMobil.Text;
-                mm.platnomor = tbx_PlatNomor.Text;
-                mm.merk = tbx_Merk.Text;
-                mm.tipe = tbx_Tipe.Text;
-                mm.tahun = (int)nud_Tahun.Value;
-                mm.warna = tbx_Warna.Text;
-                mm.hargasewaperhari = decimal.Parse(tbx_Harga.Text);
-                mm.statusmobil = comboBox_Status.Text;
-                mm.foto = _fotoPath;
+                model.mastermobil mm = AmbilDataDariForm();
+
+                // Kalau user pilih foto, simpan ke folder assets dengan nama ID
+                if (!string.IsNullOrEmpty(_fotoPath) && File.Exists(_fotoPath))
+                {
+                    _service.SimpanFotoKeAssets(_fotoPath, mm.id_mobil);
+                }
 
                 _service.TambahData(mm);
                 MessageBox.Show("Data berhasil ditambahkan!", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
                 BersihkanForm();
                 TampilkanData();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error: " + ex.Message, "Gagal Menambah Data", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                TampilkanKotakError("Gagal Menambah Data", ex.Message);
             }
         }
 
         private void button_Ubah_Click(object sender, EventArgs e)
         {
+            if (Session.Role == "Karyawan")
+            {
+                MessageBox.Show("Karyawan hanya memiliki akses lihat (Read Only) untuk data mobil!", "Akses Ditolak", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             try
             {
                 if (string.IsNullOrWhiteSpace(tbx_IdMobil.Text))
@@ -128,40 +168,40 @@ namespace siremob.view
                     return;
                 }
 
-                if (string.IsNullOrWhiteSpace(tbx_PlatNomor.Text) ||
-                    string.IsNullOrWhiteSpace(tbx_Merk.Text) ||
-                    string.IsNullOrWhiteSpace(tbx_Tipe.Text) ||
-                    string.IsNullOrWhiteSpace(tbx_Warna.Text) ||
-                    string.IsNullOrWhiteSpace(tbx_Harga.Text))
+                if (ApakahFormKosong())
                 {
                     MessageBox.Show("Semua field harus diisi!", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
-                model.mastermobil mm = new model.mastermobil();
-                mm.id_mobil = tbx_IdMobil.Text;
-                mm.platnomor = tbx_PlatNomor.Text;
-                mm.merk = tbx_Merk.Text;
-                mm.tipe = tbx_Tipe.Text;
-                mm.tahun = (int)nud_Tahun.Value;
-                mm.warna = tbx_Warna.Text;
-                mm.hargasewaperhari = decimal.Parse(tbx_Harga.Text);
-                mm.statusmobil = comboBox_Status.Text;
-                mm.foto = string.IsNullOrEmpty(_fotoPath) ? pbx_Foto.ImageLocation : _fotoPath;
+                model.mastermobil mm = AmbilDataDariForm();
+
+                // Kalau user pilih foto baru, simpan ke assets
+                if (!string.IsNullOrEmpty(_fotoPath) && File.Exists(_fotoPath))
+                {
+                    _service.SimpanFotoKeAssets(_fotoPath, mm.id_mobil);
+                }
 
                 _service.UbahData(mm);
                 MessageBox.Show("Data berhasil diubah!", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
                 BersihkanForm();
                 TampilkanData();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error: " + ex.Message, "Gagal Mengubah Data", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                TampilkanKotakError("Gagal Mengubah Data", ex.Message);
             }
         }
 
         private void button_Hapus_Click(object sender, EventArgs e)
         {
+            if (Session.Role == "Karyawan")
+            {
+                MessageBox.Show("Karyawan hanya memiliki akses lihat (Read Only) untuk data mobil!", "Akses Ditolak", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             try
             {
                 if (string.IsNullOrWhiteSpace(tbx_IdMobil.Text))
@@ -170,18 +210,23 @@ namespace siremob.view
                     return;
                 }
 
-                DialogResult result = MessageBox.Show("Apakah Anda yakin ingin menghapus data ini?", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                DialogResult result = MessageBox.Show(
+                    "Apakah Anda yakin ingin menghapus data ini?\nID mobil lain akan diurut ulang secara otomatis.",
+                    "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
                 if (result == DialogResult.Yes)
                 {
-                    _service.HapusData(tbx_IdMobil.Text);
-                    MessageBox.Show("Data berhasil dihapus!", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    ResetSesiGambar();
+                    _service.HapusData(tbx_IdMobil.Text); // hapus + urut ulang otomatis
+                    MessageBox.Show("Data berhasil dihapus! ID mobil telah diurut ulang.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
                     BersihkanForm();
                     TampilkanData();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error: " + ex.Message, "Gagal Menghapus Data", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                TampilkanKotakError("Gagal Menghapus Data", ex.Message);
             }
         }
 
@@ -190,81 +235,68 @@ namespace siremob.view
             BersihkanForm();
         }
 
-        private void BersihkanForm()
-        {
-            tbx_IdMobil.Clear();
-            tbx_PlatNomor.Clear();
-            tbx_Merk.Clear();
-            tbx_Tipe.Clear();
-            nud_Tahun.Value = 2024;
-            tbx_Warna.Clear();
-            tbx_Harga.Clear();
-            comboBox_Status.SelectedIndex = 0;
-            pbx_Foto.Image = null;
-            _fotoPath = "";
-            tbx_IdMobil.Focus();
-        }
-
+        // Browse foto → langsung preview di PictureBox
         private void button_Browse_Click(object sender, EventArgs e)
         {
             try
             {
-                OpenFileDialog ofd = new OpenFileDialog();
-                ofd.Filter = "Image Files (*.jpg; *.jpeg; *.png; *.bmp)|*.jpg;*.jpeg;*.png;*.bmp";
-
-                if (ofd.ShowDialog() == DialogResult.OK)
+                using (OpenFileDialog ofd = new OpenFileDialog())
                 {
-                    _fotoPath = ofd.FileName;
-                    MessageBox.Show("Path: " + _fotoPath);
-                    pbx_Foto.Text = _fotoPath;
-                    pbx_Foto.Image = Image.FromFile(_fotoPath);
+                    ofd.Filter = "Image Files (*.jpg; *.jpeg; *.png; *.bmp)|*.jpg;*.jpeg;*.png;*.bmp";
 
-                    MessageBox.Show(
-                        pbx_Foto.Image == null
-                        ? "Image NULL"
-                        : "Image BERHASIL DIMUAT");
+                    if (ofd.ShowDialog() == DialogResult.OK)
+                    {
+                        _fotoPath = ofd.FileName;
+                        textBox_Foto.Text = Path.GetFileName(_fotoPath);
+                        MuatGambarSecaraAman(_fotoPath);
+                    }
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.ToString());
+                MessageBox.Show("Gagal memuat file gambar: " + ex.Message, "Error Gambar", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
+        // Klik baris di tabel → isi form + tampilkan foto dari assets
         private void dataGridView_Mobil_CellClick(object sender, DataGridViewCellEventArgs e)
         {
+            if (e.RowIndex < 0) return;
+
             try
             {
-                if (e.RowIndex >= 0)
+                DataGridViewRow row = dgv_Mobil.Rows[e.RowIndex];
+                tbx_IdMobil.Text = row.Cells["colIdMobil"].Value?.ToString();
+                tbx_PlatNomor.Text = row.Cells["colPlatNomor"].Value?.ToString();
+                tbx_Merk.Text = row.Cells["colMerk"].Value?.ToString();
+                tbx_Tipe.Text = row.Cells["colTipe"].Value?.ToString();
+                nud_Tahun.Value = Convert.ToInt32(row.Cells["colTahun"].Value);
+                tbx_Warna.Text = row.Cells["colWarna"].Value?.ToString();
+                tbx_Harga.Text = row.Cells["colHarga"].Value?.ToString();
+                comboBox_Status.Text = row.Cells["colStatus"].Value?.ToString();
+
+                // Cari foto otomatis dari folder assets berdasarkan ID mobil
+                string idMobil = tbx_IdMobil.Text;
+                string pathFoto = _service.CariPathFoto(idMobil);
+
+                if (!string.IsNullOrEmpty(pathFoto))
                 {
-                    DataGridViewRow row = dgv_Mobil.Rows[e.RowIndex];
-                    tbx_IdMobil.Text = row.Cells["colIdMobil"].Value?.ToString();
-                    tbx_PlatNomor.Text = row.Cells["colPlatNomor"].Value?.ToString();
-                    tbx_Merk.Text = row.Cells["colMerk"].Value?.ToString();
-                    tbx_Tipe.Text = row.Cells["colTipe"].Value?.ToString();
-                    nud_Tahun.Value = Convert.ToInt32(row.Cells["colTahun"].Value);
-                    tbx_Warna.Text = row.Cells["colWarna"].Value?.ToString();
-                    tbx_Harga.Text = row.Cells["colHarga"].Value?.ToString();
-                    comboBox_Status.Text = row.Cells["colStatus"].Value?.ToString();
-
-                    string fotoPath = row.Cells["colFoto"].Value?.ToString() ?? "";
-                    pbx_Foto.Text = fotoPath;
-
-                    if (!string.IsNullOrEmpty(fotoPath) && File.Exists(fotoPath))
-                    {
-                        pbx_Foto.Image = Image.FromFile(fotoPath);
-                    }
-                    else
-                    {
-                        pbx_Foto.Image = null;
-                    }
-
-                    _fotoPath = "";
+                    textBox_Foto.Text = Path.GetFileName(pathFoto);
+                    MuatGambarSecaraAman(pathFoto);
+                    _fotoPathLama = pathFoto;
                 }
+                else
+                {
+                    ResetSesiGambar();
+                    textBox_Foto.Text = "(tidak ada foto)";
+                    _fotoPathLama = "";
+                }
+
+                _fotoPath = "";
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error: " + ex.Message, "Gagal Memilih Data", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                TampilkanKotakError("Gagal Mengambil Data dari Tabel", ex.Message);
             }
         }
 
@@ -279,30 +311,91 @@ namespace siremob.view
                 else
                 {
                     dgv_Mobil.AutoGenerateColumns = false;
-
-                    DataTable dt = _service.CariData(tbx_Cari.Text);
+                    DataTable dt = _service.CariData(tbx_Cari.Text.Trim());
                     dgv_Mobil.DataSource = dt;
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error: " + ex.Message, "Gagal Mencari Data", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                TampilkanKotakError("Gagal Mencari Data", ex.Message);
             }
         }
 
-        private void panel1_Paint(object sender, PaintEventArgs e)
+        private model.mastermobil AmbilDataDariForm()
         {
+            decimal.TryParse(tbx_Harga.Text, out decimal hargaSewa);
 
+            model.mastermobil mm = new model.mastermobil();
+            mm.id_mobil = tbx_IdMobil.Text.Trim();
+            mm.platnomor = tbx_PlatNomor.Text.Trim();
+            mm.merk = tbx_Merk.Text.Trim();
+            mm.tipe = tbx_Tipe.Text.Trim();
+            mm.tahun = (int)nud_Tahun.Value;
+            mm.warna = tbx_Warna.Text.Trim();
+            mm.hargasewaperhari = hargaSewa;
+            mm.statusmobil = comboBox_Status.Text;
+            mm.foto = mm.id_mobil; // nama foto = ID mobil
+            return mm;
         }
 
-        private void pictureBox_Foto_Click(object sender, EventArgs e)
+        private bool ApakahFormKosong()
         {
-
+            return string.IsNullOrWhiteSpace(tbx_IdMobil.Text) ||
+                   string.IsNullOrWhiteSpace(tbx_PlatNomor.Text) ||
+                   string.IsNullOrWhiteSpace(tbx_Merk.Text) ||
+                   string.IsNullOrWhiteSpace(tbx_Tipe.Text) ||
+                   string.IsNullOrWhiteSpace(tbx_Warna.Text) ||
+                   string.IsNullOrWhiteSpace(tbx_Harga.Text);
         }
 
-        private void tbx_IdMobil_TextChanged(object sender, EventArgs e)
+        private void MuatGambarSecaraAman(string path)
         {
-
+            ResetSesiGambar();
+            if (!string.IsNullOrEmpty(path) && File.Exists(path))
+            {
+                using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read))
+                {
+                    pbx_Foto.Image = Image.FromStream(fs);
+                }
+            }
         }
+
+        private void ResetSesiGambar()
+        {
+            if (pbx_Foto.Image != null)
+            {
+                pbx_Foto.Image.Dispose();
+                pbx_Foto.Image = null;
+            }
+            textBox_Foto.Text = "";
+        }
+
+        private void BersihkanForm()
+        {
+            tbx_IdMobil.Clear();
+            tbx_PlatNomor.Clear();
+            tbx_Merk.Clear();
+            tbx_Tipe.Clear();
+            nud_Tahun.Value = DateTime.Now.Year;
+            tbx_Warna.Clear();
+            tbx_Harga.Clear();
+            if (comboBox_Status.Items.Count > 0) comboBox_Status.SelectedIndex = 0;
+
+            ResetSesiGambar();
+            _fotoPath = "";
+            _fotoPathLama = "";
+
+            SetIdMobilOtomatis();
+            tbx_PlatNomor.Focus();
+        }
+
+        private void TampilkanKotakError(string konteks, string pesan)
+        {
+            MessageBox.Show("Error: " + pesan, konteks, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+        private void panel1_Paint(object sender, PaintEventArgs e) { }
+        private void pictureBox_Foto_Click(object sender, EventArgs e) { }
+        private void tbx_IdMobil_TextChanged(object sender, EventArgs e) { }
     }
 }
