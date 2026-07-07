@@ -32,7 +32,6 @@ namespace siremob.view
             btnTransaksi.Click += new EventHandler(btnTransaksi_Click);
             btnPengembalian.Click += new EventHandler(btnPengembalian_Click);
             btnLaporan.Click += new EventHandler(btnLaporan_Click);
-            btnKelolaPetugas.Click += new EventHandler(btnKelolaPetugas_Click);
             
             btnKeluar.Click += new EventHandler(btnKeluar_Click);
         }
@@ -53,17 +52,14 @@ namespace siremob.view
             if (role == "Karyawan")
             {
                 btnLaporan.Visible = false;
-                btnKelolaPetugas.Visible = false;
             }
             else if (role == "Admin")
             {
                 btnLaporan.Visible = true;
-                btnKelolaPetugas.Visible = false;
             }
             else if (role == "Owner")
             {
                 btnLaporan.Visible = true;
-                btnKelolaPetugas.Visible = true;
             }
         }
 
@@ -86,8 +82,6 @@ namespace siremob.view
                 mainPanel.Tag = childForm;
                 childForm.BringToFront();
                 childForm.Show();
-
-                lblHeaderTitle.Text = title;
             }
             catch (Exception ex)
             {
@@ -103,7 +97,6 @@ namespace siremob.view
                 activeForm = null;
             }
             homePanel.BringToFront();
-            lblHeaderTitle.Text = "Dashboard Utama SIREMOB";
         }
 
         private void btnKelolaMobil_Click(object sender, EventArgs e)
@@ -129,11 +122,6 @@ namespace siremob.view
         private void btnLaporan_Click(object sender, EventArgs e)
         {
             BukaChildForm(new financial_reports(), "Laporan Keuangan & Omzet Toko");
-        }
-
-        private void btnKelolaPetugas_Click(object sender, EventArgs e)
-        {
-            BukaChildForm(new masterpetugas(), "Manajemen Akun Petugas");
         }
 
         private void btnKeluar_Click(object sender, EventArgs e)

@@ -30,7 +30,6 @@ namespace siremob.view
         {
             this.sidebarPanel = new System.Windows.Forms.Panel();
             this.lblSessionUser = new System.Windows.Forms.Label();
-            this.btnKelolaPetugas = new System.Windows.Forms.Button();
             this.btnLaporan = new System.Windows.Forms.Button();
             this.btnPengembalian = new System.Windows.Forms.Button();
             this.btnTransaksi = new System.Windows.Forms.Button();
@@ -40,8 +39,6 @@ namespace siremob.view
             this.btnKelolaMobil = new System.Windows.Forms.Button();
             this.btnKelolaPelanggan = new System.Windows.Forms.Button();
             this.btnKeluar = new System.Windows.Forms.Button();
-            this.headerPanel = new System.Windows.Forms.Panel();
-            this.lblHeaderTitle = new System.Windows.Forms.Label();
             this.mainPanel = new System.Windows.Forms.Panel();
             this.homePanel = new System.Windows.Forms.Panel();
             this.lblWelcome = new System.Windows.Forms.Label();
@@ -55,7 +52,6 @@ namespace siremob.view
             this.lblCardPelangganDesc = new System.Windows.Forms.Label();
             this.btnCardPelangganGo = new System.Windows.Forms.Button();
             this.sidebarPanel.SuspendLayout();
-            this.headerPanel.SuspendLayout();
             this.mainPanel.SuspendLayout();
             this.homePanel.SuspendLayout();
             this.cardMobilPanel.SuspendLayout();
@@ -66,7 +62,6 @@ namespace siremob.view
             // 
             this.sidebarPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(25)))), ((int)(((byte)(38)))));
             this.sidebarPanel.Controls.Add(this.lblSessionUser);
-            this.sidebarPanel.Controls.Add(this.btnKelolaPetugas);
             this.sidebarPanel.Controls.Add(this.btnLaporan);
             this.sidebarPanel.Controls.Add(this.btnPengembalian);
             this.sidebarPanel.Controls.Add(this.btnTransaksi);
@@ -93,22 +88,7 @@ namespace siremob.view
             this.lblSessionUser.TabIndex = 9;
             this.lblSessionUser.Text = "User: Guest\r\nRole: -";
             this.lblSessionUser.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // btnKelolaPetugas
-            // 
-            this.btnKelolaPetugas.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(45)))), ((int)(((byte)(65)))));
-            this.btnKelolaPetugas.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnKelolaPetugas.FlatAppearance.BorderSize = 0;
-            this.btnKelolaPetugas.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnKelolaPetugas.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnKelolaPetugas.ForeColor = System.Drawing.Color.White;
-            this.btnKelolaPetugas.Location = new System.Drawing.Point(12, 450);
-            this.btnKelolaPetugas.Name = "btnKelolaPetugas";
-            this.btnKelolaPetugas.Size = new System.Drawing.Size(236, 45);
-            this.btnKelolaPetugas.TabIndex = 8;
-            this.btnKelolaPetugas.Text = "   Kelola Petugas";
-            this.btnKelolaPetugas.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnKelolaPetugas.UseVisualStyleBackColor = false;
+
             // 
             // btnLaporan
             // 
@@ -244,35 +224,14 @@ namespace siremob.view
             this.btnKeluar.Text = "Logout / Keluar";
             this.btnKeluar.UseVisualStyleBackColor = false;
             // 
-            // headerPanel
-            // 
-            this.headerPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.headerPanel.Controls.Add(this.lblHeaderTitle);
-            this.headerPanel.Dock = System.Windows.Forms.DockStyle.Top;
-            this.headerPanel.Location = new System.Drawing.Point(260, 0);
-            this.headerPanel.Name = "headerPanel";
-            this.headerPanel.Size = new System.Drawing.Size(940, 90);
-            this.headerPanel.TabIndex = 1;
-            // 
-            // lblHeaderTitle
-            // 
-            this.lblHeaderTitle.AutoSize = true;
-            this.lblHeaderTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblHeaderTitle.ForeColor = System.Drawing.Color.White;
-            this.lblHeaderTitle.Location = new System.Drawing.Point(25, 25);
-            this.lblHeaderTitle.Name = "lblHeaderTitle";
-            this.lblHeaderTitle.Size = new System.Drawing.Size(401, 41);
-            this.lblHeaderTitle.TabIndex = 0;
-            this.lblHeaderTitle.Text = "Dashboard Utama SIREMOB";
-            // 
             // mainPanel
             // 
             this.mainPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(244)))), ((int)(((byte)(248)))));
             this.mainPanel.Controls.Add(this.homePanel);
             this.mainPanel.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.mainPanel.Location = new System.Drawing.Point(260, 90);
+            this.mainPanel.Location = new System.Drawing.Point(260, 0);
             this.mainPanel.Name = "mainPanel";
-            this.mainPanel.Size = new System.Drawing.Size(940, 710);
+            this.mainPanel.Size = new System.Drawing.Size(940, 800);
             this.mainPanel.TabIndex = 2;
             // 
             // homePanel
@@ -285,7 +244,7 @@ namespace siremob.view
             this.homePanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.homePanel.Location = new System.Drawing.Point(0, 0);
             this.homePanel.Name = "homePanel";
-            this.homePanel.Size = new System.Drawing.Size(940, 710);
+            this.homePanel.Size = new System.Drawing.Size(940, 800);
             this.homePanel.TabIndex = 0;
             // 
             // lblWelcome
@@ -410,7 +369,6 @@ namespace siremob.view
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1200, 800);
             this.Controls.Add(this.mainPanel);
-            this.Controls.Add(this.headerPanel);
             this.Controls.Add(this.sidebarPanel);
             this.Name = "dashboard";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
@@ -418,8 +376,6 @@ namespace siremob.view
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.sidebarPanel.ResumeLayout(false);
             this.sidebarPanel.PerformLayout();
-            this.headerPanel.ResumeLayout(false);
-            this.headerPanel.PerformLayout();
             this.mainPanel.ResumeLayout(false);
             this.homePanel.ResumeLayout(false);
             this.homePanel.PerformLayout();
@@ -439,8 +395,6 @@ namespace siremob.view
         private System.Windows.Forms.Button btnKelolaMobil;
         private System.Windows.Forms.Button btnKelolaPelanggan;
         private System.Windows.Forms.Button btnKeluar;
-        private System.Windows.Forms.Panel headerPanel;
-        private System.Windows.Forms.Label lblHeaderTitle;
         private System.Windows.Forms.Panel mainPanel;
         private System.Windows.Forms.Panel homePanel;
         private System.Windows.Forms.Label lblWelcome;
@@ -457,7 +411,6 @@ namespace siremob.view
         private System.Windows.Forms.Button btnTransaksi;
         private System.Windows.Forms.Button btnPengembalian;
         private System.Windows.Forms.Button btnLaporan;
-        private System.Windows.Forms.Button btnKelolaPetugas;
         private System.Windows.Forms.Label lblSessionUser;
     }
 }

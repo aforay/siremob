@@ -19,7 +19,7 @@ namespace siremob.service
             SeedPetugasTabel();
         }
 
-        // SHA-256 hashing helper
+        // enkripsi password
         public static string HashPassword(string password)
         {
             using (SHA256 sha256 = SHA256.Create())
@@ -34,7 +34,7 @@ namespace siremob.service
             }
         }
 
-        // Check if database petugas table is empty and seed default accounts
+        // Membuat akun bawaan (Owner, Admin, Kasir) jika tabel petugas masih kosong
         private void SeedPetugasTabel()
         {
             try
@@ -43,7 +43,6 @@ namespace siremob.service
                 DataTable dt = koneksiDb.EksekusiQuery(checkQuery);
                 if (dt != null && dt.Rows.Count > 0 && int.Parse(dt.Rows[0][0].ToString()) == 0)
                 {
-                    // Generate SHA256 hashes of passwords
                     string hashOwner = HashPassword("owner");
                     string hashAdmin = HashPassword("admin");
                     string hashKasir = HashPassword("kasir");
@@ -59,11 +58,11 @@ namespace siremob.service
             }
             catch (Exception)
             {
-                // Ignore errors if DB is offline during constructor initialization
+
             }
         }
 
-        // Validate user login credentials
+        // mencocokkan input user ke database, lalu mengisi Session jika login sukses
         public bool VerifikasiLogin(string username, string password)
         {
             try
@@ -77,6 +76,7 @@ namespace siremob.service
                 if (dt != null && dt.Rows.Count > 0)
                 {
                     DataRow row = dt.Rows[0];
+                    // Menyimpan data login pengguna ke variabel sesi global
                     Session.IdPetugas = row["id_petugas"].ToString();
                     Session.NamaPetugas = row["nama_petugas"].ToString();
                     Session.Username = row["username"].ToString();

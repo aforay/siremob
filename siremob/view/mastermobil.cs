@@ -29,10 +29,10 @@ namespace siremob.view
             TampilkanData();
             if (Session.Role == "Karyawan")
             {
-                button_Tambah.Enabled = false;
-                button_Ubah.Enabled = false;
-                button_Hapus.Enabled = false;
-                button_Browse.Enabled = false;
+                btn_Tambah.Enabled = false;
+                btn_Ubah.Enabled = false;
+                btn_Hapus.Enabled = false;
+                btn_Browse.Enabled = false;
                 
                 tbx_IdMobil.ReadOnly = true;
                 tbx_PlatNomor.ReadOnly = true;

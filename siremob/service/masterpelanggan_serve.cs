@@ -13,18 +13,18 @@ namespace siremob.service
     internal class masterpelanggan_serve
     {
         private Koneksi _koneksi;
-
         public masterpelanggan_serve()
         {
             _koneksi = new Koneksi();
             BuatTabelJikaTidakAda();
         }
 
+        // buat tabel 'pelanggan' dan mengisi data contoh 
         private void BuatTabelJikaTidakAda()
         {
             try
             {
-                // Cek apakah tabel pelanggan sudah ada
+                // cek tabel pelanggan
                 string checkQuery = "SHOW TABLES LIKE 'pelanggan'";
                 DataTable dt = _koneksi.EksekusiQuery(checkQuery);
                 if (dt == null || dt.Rows.Count == 0)
@@ -42,20 +42,18 @@ namespace siremob.service
                 }
                 else
                 {
-                    // Jika tabel sudah ada, pastikan kolom 'alamat' dan 'no_sim' lengkap
                     EnsureColumnExists("alamat", "TEXT NOT NULL");
                     EnsureColumnExists("no_sim", "VARCHAR(30) NOT NULL");
                 }
 
-                // Isi data contoh (seeding) setelah memastikan tabel ada
-                SeedSampleData();
+                SeedSampleData(); 
             }
             catch (Exception)
             {
-                // Abaikan jika database tidak aktif atau error lainnya saat inisialisasi
             }
         }
 
+        //menambah kolom baru jika belum ada
         private void EnsureColumnExists(string columnName, string columnDefinition)
         {
             try
@@ -68,14 +66,14 @@ namespace siremob.service
                     _koneksi.EksekusiNonQuery(alterQuery);
                 }
             }
-            catch { /* Abaikan error pemeriksaan kolom */ }
+            catch {}
         }
 
+        // data pelanggan & mobil contoh otomatis
         private void SeedSampleData()
         {
             try
             {
-                // 1. Seed Pelanggan jika kosong
                 string countPelangganQuery = "SELECT COUNT(*) FROM pelanggan";
                 DataTable dtPlg = _koneksi.EksekusiQuery(countPelangganQuery);
                 if (dtPlg != null && int.Parse(dtPlg.Rows[0][0].ToString()) == 0)
@@ -87,8 +85,6 @@ namespace siremob.service
                         ('PLG003', '5555555555555555', 'Budi Santoso', '085555555555', 'Jl. Sudirman No. 99, Jakarta', '555555555555')";
                     _koneksi.EksekusiNonQuery(insertPlg);
                 }
-
-                // 2. Seed Mobil jika ada dan kosong
                 string checkMobilTable = "SHOW TABLES LIKE 'Mobil'";
                 DataTable dtMobilTable = _koneksi.EksekusiQuery(checkMobilTable);
                 if (dtMobilTable != null && dtMobilTable.Rows.Count > 0)
@@ -106,9 +102,10 @@ namespace siremob.service
                     }
                 }
             }
-            catch { /* Abaikan jika terjadi kesalahan seeding */ }
+            catch { }
         }
 
+        // ambil ID Pelanggan berikutnya
         public string GetNextIdPelanggan()
         {
             try
@@ -124,31 +121,33 @@ namespace siremob.service
                         if (int.TryParse(numberPart, out int nextVal))
                         {
                             nextVal++;
-                            return "PLG" + nextVal.ToString("D3");
+                            return "PLG" + nextVal.ToString("D3"); 
                         }
                     }
                 }
             }
             catch
             {
-                // Abaikan error koneksi saat penentuan ID otomatis
             }
             return "PLG001";
         }
 
+        // seluruh data pelanggan dari database dimasukkan ke DataGridView
         public DataTable TampilData()
         {
             string query = "SELECT id_pelanggan, nik, nama, no_hp, alamat, no_sim FROM pelanggan";
             return _koneksi.EksekusiQuery(query);
         }
 
+        // cari
         public DataTable CariData(string cari)
         {
-            string escapedCari = cari.Replace("'", "''");
+            string escapedCari = cari.Replace("'", "''"); // Sanitasi SQL injection
             string query = "SELECT id_pelanggan, nik, nama, no_hp, alamat, no_sim FROM pelanggan WHERE id_pelanggan LIKE '%" + escapedCari + "%' OR nik LIKE '%" + escapedCari + "%' OR nama LIKE '%" + escapedCari + "%'";
             return _koneksi.EksekusiQuery(query);
         }
 
+        // create
         public void TambahData(masterpelanggan mp)
         {
             string query = "INSERT INTO pelanggan (id_pelanggan, nik, nama, no_hp, alamat, no_sim) VALUES ('" +
@@ -161,6 +160,7 @@ namespace siremob.service
             _koneksi.EksekusiNonQuery(query);
         }
 
+        // update
         public void UbahData(masterpelanggan mp)
         {
             string query = "UPDATE pelanggan SET nik = '" + mp.nik.Replace("'", "''") +
@@ -172,12 +172,14 @@ namespace siremob.service
             _koneksi.EksekusiNonQuery(query);
         }
 
+        // delete
         public void HapusData(string id_pelanggan)
         {
             string query = "DELETE FROM pelanggan WHERE id_pelanggan = '" + id_pelanggan.Replace("'", "''") + "'";
             _koneksi.EksekusiNonQuery(query);
         }
 
+        // cek duplikasi id
         public bool CekIdPelanggan(string id_pelanggan)
         {
             string query = "SELECT COUNT(*) FROM pelanggan WHERE id_pelanggan = '" + id_pelanggan.Replace("'", "''") + "'";
@@ -189,6 +191,7 @@ namespace siremob.service
             return false;
         }
 
+        // cek duplikasi nik
         public bool CekNik(string nik)
         {
             string query = "SELECT COUNT(*) FROM pelanggan WHERE nik = '" + nik.Replace("'", "''") + "'";
